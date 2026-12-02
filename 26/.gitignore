@@ -1,0 +1,6 @@
+/dist-newstyle/
+**/.DS_Store
+**/.vscode/
+**/.envrc
+**/.direnv
+/inputs/
