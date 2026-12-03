@@ -29,9 +29,8 @@ parseTrees input =
 squares :: Set Coord -> [Coord]
 squares trees =
   [ (dr, dc)
-  |
-    p1@(r1,c1) <- ts,
-    p2@(r2,c2) <- ts,
+  | p1@(r1, c1) <- ts,
+    p2@(r2, c2) <- ts,
     let (dr, dc) = (r2 - r1, c2 - c1),
     dr > 0,
     dc >= 0,
