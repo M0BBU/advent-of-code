@@ -16,6 +16,8 @@
             devShells.default = mkShell {
               buildInputs = [
                 ghc
+                hlint
+                ormolu
               ];
             };
           }

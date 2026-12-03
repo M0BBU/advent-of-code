@@ -1,6 +1,6 @@
 module Day2 (solve) where
 
-import Data.List (sort, group)
+import Data.List (group, sort)
 
 data Robot = Robot Waypoint Distance
   deriving (Show)
