@@ -22,27 +22,28 @@ solve = do
   putStrLn $ "part 2: " ++ show (part2 input)
 
 part1 :: String -> Int
-part1 = sum . Set.unions . take 4 . levels . parse buttons
+part1 = sum . Set.unions . take 4 . levels id . parse buttons
 
 part2 :: String -> Int
-part2 = sum . Set.unions . takeWhile (not . Set.null) . levels . parse buttons
+part2 = sum . Set.unions . takeWhile (not . Set.null) . levels (clamp 0 9999) . parse buttons
 
-levels :: [Button] -> [Set Int]
-levels bs = map fst (iterate next (Set.singleton 0, Set.singleton 0))
+levels :: (Int -> Int) -> [Button] -> [Set Int]
+levels limit bs = map fst (iterate next (Set.singleton 0, Set.singleton 0))
   where
     next (frontier, seen) = (new, Set.union seen new)
       where
-        new = Set.fromList [step v b | v <- Set.toList frontier, b <- bs] `Set.difference` seen
+        new = Set.fromList [step limit v b | v <- Set.toList frontier, b <- bs] `Set.difference` seen
 
-step :: Int -> Button -> Int
-step acc button = clamp 0 9999 $ f acc button
+step :: (Int -> Int) -> Int -> Button -> Int
+step limit acc b = limit $ f b
   where
-    f acc (Append a) = read $ show acc ++ show a
-    f acc (Multiply a) = acc * a
-    f acc (Divide a) = acc `div` a
-    f acc (Replace a b) = read $ map (\c -> if c == intToDigit a then intToDigit b else c) $ show acc
-    f acc (Octal) = read $ showOct acc ""
-    f acc (Backspace) = acc `div` 10
+    -- Note: These operations assume single digit.
+    f (Append a) = acc * 10 + a
+    f (Multiply a) = acc * a
+    f (Divide a) = acc `div` a
+    f (Replace from to) = read $ map (\c -> if c == intToDigit from then intToDigit to else c) $ show acc
+    f Octal = read $ showOct acc ""
+    f Backspace = acc `div` 10
 
 clamp :: (Ord a) => a -> a -> a -> a
 clamp l u x = max l (min u x)
